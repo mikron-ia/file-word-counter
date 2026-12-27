@@ -1,6 +1,7 @@
 import os
 
 from domain.document import Document
+from domain.errors import UnrecognizedType
 
 
 class Walker:
@@ -9,8 +10,12 @@ class Walker:
 
     def walk(self) -> list:
         docs = []
-        for (root, directories, files) in os.walk(self.path, topdown=True):
-            for filename in files:  # todo limit to recognised files
-                docs.append(Document(self.path + '/' + filename))
+        for root, _, files in os.walk(self.path):
+            for filename in files:
+                try:
+                    doc = Document(os.path.join(root, filename))
+                except UnrecognizedType:
+                    continue
+                docs.append(doc)
 
         return docs
